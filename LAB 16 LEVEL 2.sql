@@ -1,0 +1,157 @@
+
+SELECT * FROM STADIUM
+SELECT * FROM TEAM
+SELECT * FROM PLAYER
+
+
+--1 DISPLAY PLAYERS WHO BELONG TO TEAMS LOCATED IN ‘MUMBAI
+SELECT P.PLAYER_FIRST_NAME,P.PLAYER_LAST_NAME FROM PLAYER P
+JOIN TEAM T
+ON T.TEAM_ID=P.TEAM_ID
+WHERE T.TEAM_NAME='MUMBAI INDIANS'
+
+
+
+--2. Display all teams and players.
+SELECT * FROM TEAM T
+JOIN PLAYER P
+ON T.TEAM_ID=P.TEAM_ID
+
+--3 Display players along with team wins and stadium city
+SELECT P.PLAYER_FIRST_NAME, T.TEAM_WINS ,S.STADIUM_CITY FROM PLAYER P
+JOIN TEAM T
+ON T.TEAM_ID= P.TEAM_ID
+JOIN STADIUM S
+ON S.STADIUM_ID=T.HOME_STADIUM_ID
+
+--4 Display team name and number of players in each team. 
+SELECT T.TEAM_NAME , COUNT(P.TEAM_ID) FROM TEAM T 
+JOIN PLAYER P 
+ON P.TEAM_ID=T.TEAM_ID
+GROUP BY T.TEAM_NAME
+
+--5 Display team name, coach, and number of bowlers in each team. 
+SELECT COUNT(P.PLAYER_ROLE) ,T.TEAM_NAME,T.TEAM_COACH FROM PLAYER P
+JOIN TEAM  T
+ON T.TEAM_ID=P.TEAM_ID
+WHERE P.PLAYER_ROLE='BOWLER'
+GROUP BY T.TEAM_NAME , T.TEAM_COACH
+
+--6 Display team name with count of batsmen, bowlers, and all-rounders. 
+SELECT 
+    T.TEAM_NAME,
+    COUNT(CASE WHEN P.PLAYER_ROLE = 'Batsman' THEN 1 END) AS BATSMEN_COUNT,
+    COUNT(CASE WHEN P.PLAYER_ROLE = 'Bowler' THEN 1 END) AS BOWLERS_COUNT,
+    COUNT(CASE WHEN P.PLAYER_ROLE = 'All-Rounder' THEN 1 END) AS ALL_ROUNDERS_COUNT
+FROM TEAM T
+LEFT JOIN PLAYER P 
+    ON T.TEAM_ID = P.TEAM_ID
+GROUP BY 
+    T.TEAM_ID, T.TEAM_NAME;
+
+ --7 Display stadiums where teams have won more than 10 matches.
+ SELECT S.STADIUM_NAME,T.TEAM_WINS FROM STADIUM S
+ JOIN TEAM T 
+ ON T.HOME_STADIUM_ID=S.STADIUM_ID
+ WHERE T.TEAM_WINS>10
+
+ --8 Display team name and number of players whose matches played is greater than 25. 
+ SELECT T.TEAM_NAME,COUNT(P.PLAYER_ID) FROM TEAM T
+ JOIN PLAYER P
+ ON T.TEAM_ID = P.TEAM_ID
+ WHERE P.PLAYER_MATCHES_PLAYED>25
+ GROUP BY T.TEAM_NAME
+
+
+ --9 Display team name and total number of players having jersey number greater than 30
+ SELECT T.TEAM_NAME,COUNT(P.PLAYER_JERSEY_NUMBER) FROM TEAM T 
+ JOIN PLAYER P
+ ON T.TEAM_ID=P.TEAM_ID
+ WHERE P.PLAYER_JERSEY_NUMBER>30
+ GROUP BY T.TEAM_NAME
+
+ --10 Display team name and total matches played by its players
+ SELECT T.TEAM_NAME,SUM(P.PLAYER_MATCHES_PLAYED) FROM TEAM T
+ JOIN PLAYER P
+ ON T.TEAM_ID=P.TEAM_ID
+ GROUP BY T.TEAM_NAME
+
+
+ ---Part – B:
+--11. Display stadium city and total number of teams in each city. 
+SELECT 
+    S.STADIUM_CITY, 
+    COUNT(T.TEAM_ID) AS TOTAL_TEAMS
+FROM STADIUM S
+JOIN TEAM T 
+    ON S.STADIUM_ID = T.HOME_STADIUM_ID 
+GROUP BY 
+    S.STADIUM_CITY;
+
+
+--12 Display team name and average matches played by players in each team. 
+SELECT T.TEAM_NAME,AVG(P.PLAYER_MATCHES_PLAYED) FROM TEAM T
+JOIN PLAYER P
+ON T.TEAM_ID=P.TEAM_ID
+GROUP BY T.TEAM_NAME
+
+--13 Display team name and maximum matches played by any player in each team.
+SELECT T.TEAM_NAME,MAX(P.PLAYER_MATCHES_PLAYED) FROM TEAM T
+JOIN PLAYER P
+ON T.TEAM_ID=P.TEAM_ID
+GROUP BY T.TEAM_NAME
+
+--14 Display team name and minimum matches played by any player in each team. 
+SELECT T.TEAM_NAME,MIN(P.PLAYER_MATCHES_PLAYED) FROM TEAM T
+JOIN PLAYER P
+ON T.TEAM_ID=P.TEAM_ID
+GROUP BY T.TEAM_NAME
+
+--15 Display stadium name and total number of players playing under teams of that stadium
+SELECT 
+    S.STADIUM_NAME,
+    COUNT(P.PLAYER_ID) AS TOTAL_PLAYERS
+FROM STADIUM S
+JOIN TEAM T 
+    ON S.STADIUM_ID = T.HOME_STADIUM_ID
+JOIN PLAYER P 
+    ON T.TEAM_ID = P.TEAM_ID
+GROUP BY 
+    S.STADIUM_ID, 
+    S.STADIUM_NAME;
+
+--PART C
+--16  Display teams having more all-rounders than bowlers. 
+SELECT T.TEAM_NAME
+FROM TEAM T
+JOIN PLAYER P ON T.TEAM_ID = P.TEAM_ID
+GROUP BY T.TEAM_NAME
+HAVING COUNT(CASE WHEN P.PLAYER_ROLE = 'ALL-ROUNDER' THEN 1 END) > 
+       COUNT(CASE WHEN P.PLAYER_ROLE = 'BOWLER' THEN 1 END);
+
+--17 Display teams where difference between max and min player matches is greater than 5.
+SELECT T.TEAM_NAME , (MAX(P.PLAYER_MATCHES_PLAYED)-MIN(P.PLAYER_MATCHES_PLAYED)) AS DIFF
+FROM TEAM T
+JOIN PLAYER P ON T.TEAM_ID = P.TEAM_ID
+GROUP BY T.TEAM_NAME
+HAVING (MAX(P.PLAYER_MATCHES_PLAYED)-MIN(P.PLAYER_MATCHES_PLAYED))>5
+
+--18 Display stadium city and total wins of teams in that city. 
+SELECT  S.STADIUM_CITY,SUM(T.TEAM_WINS) FROM  STADIUM S
+JOIN TEAM T 
+ON T.HOME_STADIUM_ID = S.STADIUM_ID
+GROUP BY S.STADIUM_CITY 
+
+
+--19 Display team name and total number of players for each role (grouped by role)
+SELECT T.TEAM_NAME,COUNT(P.PLAYER_ID),P.PLAYER_ROLE FROM TEAM T 
+JOIN PLAYER P 
+ON T.TEAM_ID= P.TEAM_ID
+GROUP BY P.PLAYER_ROLE,T.TEAM_NAME
+
+--20. Display team name and total number of players whose name starts with ‘A’ 
+SELECT T.TEAM_NAME, COUNT(P.PLAYER_ID) AS TOTAL_PLAYERS
+FROM TEAM T
+JOIN PLAYER P ON T.TEAM_ID = P.TEAM_ID
+WHERE P.PLAYER_FIRST_NAME LIKE 'A%'
+GROUP BY T.TEAM_NAME;
